@@ -1,0 +1,546 @@
+
+{% extends 'accounts/base.html' %}
+
+{% block title %}My Projects | MentorHub{% endblock %}
+
+{% block workspace_name %}Student Workspace{% endblock %}
+{% block header_workspace %}Student Workspace{% endblock %}
+{% block breadcrumb %}My Projects{% endblock %}
+
+{% block sidebar_menu %}
+
+<a href="{% url 'dashboard' %}" class="nav-link">
+    <span class="nav-icon">▦</span>
+    Dashboard
+</a>
+
+<a href="{% url 'my_projects' %}" class="nav-link active">
+    <span class="nav-icon">📁</span>
+    My Projects
+</a>
+
+<a href="{% url 'my_projects' %}" class="nav-link">
+    <span class="nav-icon">💬</span>
+    Mentor Feedback
+</a>
+
+{% endblock %}
+
+
+{% block extra_css %}
+<style>
+.project-card {
+    background: white;
+    padding: 25px;
+    margin-bottom: 25px;
+    border-radius: 12px;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 3px 12px rgba(15,23,42,0.04);
+}
+
+.project-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.project-header h2 {
+    color: #172554;
+    margin: 0;
+    font-size: 21px;
+}
+
+.project-description {
+    color: #64748b;
+    line-height: 1.7;
+    margin: 15px 0;
+}
+
+.project-details {
+    display: flex;
+    gap: 25px;
+    flex-wrap: wrap;
+    padding: 15px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    color: #475569;
+    font-size: 14px;
+}
+
+.project-details strong {
+    color: #1e293b;
+}
+
+.checkpoint-progress {
+    margin-top: 22px;
+    padding: 18px;
+    background: #f8faff;
+    border: 1px solid #e0e7ff;
+    border-radius: 9px;
+}
+
+.progress-heading {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+}
+
+.progress-heading h3 {
+    margin: 0;
+    color: #172554;
+    font-size: 16px;
+}
+
+.progress-number {
+    color: #4338ca;
+    font-weight: bold;
+}
+
+.progress-track {
+    width: 100%;
+    height: 11px;
+    background: #e2e8f0;
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+.progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #4338ca, #818cf8);
+    border-radius: 20px;
+}
+
+.progress-note {
+    margin: 10px 0 0;
+    font-size: 13px;
+    color: #64748b;
+}
+
+.checkpoint-heading {
+    margin: 28px 0 8px;
+    color: #172554;
+    font-size: 19px;
+}
+
+.checkpoint-description {
+    color: #64748b;
+    font-size: 14px;
+    line-height: 1.6;
+    margin-bottom: 15px;
+}
+
+.checkpoint-table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+    border: 1px solid #e2e8f0;
+    border-radius: 9px;
+    margin-top: 15px;
+}
+
+.checkpoint-table {
+    width: 100%;
+    min-width: 850px;
+    border-collapse: collapse;
+    background: white;
+}
+
+.checkpoint-table th {
+    background: #172554;
+    color: white;
+    padding: 14px 12px;
+    text-align: left;
+    font-size: 13px;
+}
+
+.checkpoint-table td {
+    padding: 14px 12px;
+    border-bottom: 1px solid #e2e8f0;
+    color: #475569;
+    font-size: 13px;
+    line-height: 1.6;
+    vertical-align: middle;
+    max-width: 240px;
+    overflow-wrap: anywhere;
+}
+
+.checkpoint-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.checkpoint-table tbody tr:hover {
+    background: #f5f7ff;
+}
+
+.stage-name {
+    color: #1e3a8a;
+    font-weight: bold;
+    white-space: nowrap;
+}
+
+.checkpoint-badge {
+    display: inline-block;
+    padding: 6px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: bold;
+    white-space: nowrap;
+}
+
+.checkpoint-badge.pending {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.checkpoint-badge.submitted {
+    background: #dbeafe;
+    color: #1d4ed8;
+}
+
+.checkpoint-badge.approved {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.checkpoint-badge.needs_changes {
+    background: #ffedd5;
+    color: #9a3412;
+}
+
+.checkpoint-badge.rejected {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+.project-badge {
+    display: inline-block;
+    padding: 7px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: bold;
+    white-space: nowrap;
+}
+
+.project-badge.pending {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.project-badge.in_progress {
+    background: #dbeafe;
+    color: #1d4ed8;
+}
+
+.project-badge.completed {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.project-badge.rejected {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+.submit-button {
+    display: inline-block;
+    background: #4338ca;
+    color: white;
+    padding: 9px 13px;
+    border-radius: 7px;
+    text-decoration: none;
+    font-size: 12px;
+    font-weight: bold;
+    white-space: nowrap;
+}
+
+.submit-button:hover {
+    background: #312e81;
+}
+
+.waiting-text {
+    color: #d97706;
+    font-weight: bold;
+    white-space: nowrap;
+}
+
+.approved-text {
+    color: #15803d;
+    font-weight: bold;
+    white-space: nowrap;
+}
+
+.feedback-panel {
+    background: #eff6ff;
+    border: 1px solid #dbeafe;
+    border-left: 4px solid #3b82f6;
+    padding: 18px;
+    margin-top: 23px;
+    border-radius: 9px;
+}
+
+.feedback-panel h3 {
+    color: #1e40af;
+    margin-top: 0;
+    font-size: 17px;
+}
+
+.feedback-item {
+    padding: 12px 0;
+    border-bottom: 1px solid #dbeafe;
+}
+
+.feedback-item:last-child {
+    border-bottom: none;
+}
+
+.feedback-item p {
+    color: #475569;
+    font-size: 14px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+    margin: 7px 0;
+}
+
+.empty-projects {
+    background: white;
+    text-align: center;
+    padding: 45px 20px;
+    border-radius: 12px;
+    border: 1px solid #e2e8f0;
+}
+
+.empty-projects h3 {
+    color: #172554;
+}
+
+.empty-projects p {
+    color: #64748b;
+    line-height: 1.6;
+}
+
+@media(max-width: 600px) {
+    .project-card {
+        padding: 16px;
+    }
+
+    .project-details {
+        flex-direction: column;
+        gap: 12px;
+    }
+}
+</style>
+{% endblock %}
+
+
+{% block content %}
+
+<section class="page-heading">
+    <h1>My Projects</h1>
+    <p>
+        View your assigned projects, checkpoint progress
+        and mentor feedback.
+    </p>
+</section>
+
+{% for project in projects %}
+
+<div class="project-card">
+
+    <div class="project-header">
+        <h2>{{ project.title }}</h2>
+
+        <span class="project-badge {{ project.status }}">
+            {{ project.get_status_display }}
+        </span>
+    </div>
+
+    <p class="project-description">
+        {{ project.description }}
+    </p>
+
+    <div class="project-details">
+        <span>
+            <strong>Technology:</strong>
+            {{ project.technology }}
+        </span>
+
+        <span>
+            <strong>Assigned / Created:</strong>
+            {{ project.created_at|date:"M d, Y" }}
+        </span>
+    </div>
+
+    <div class="checkpoint-progress">
+
+        <div class="progress-heading">
+            <h3>📊 Overall Project Progress</h3>
+
+            <span class="progress-number">
+                {{ project.progress_percent }}%
+            </span>
+        </div>
+
+        <div class="progress-track">
+            <div class="progress-fill"
+                 progress-fill="width: {{ project.progress_percent|default:0 }}%;">
+            </div>
+        </div>
+
+        <p class="progress-note">
+            {{ project.approved_count }} of
+            {{ project.checkpoint_total }}
+            checkpoints approved.
+        </p>
+
+    </div>
+
+    <h3 class="checkpoint-heading">📌 Project Checkpoints</h3>
+
+    <p class="checkpoint-description">
+        Track all six project stages and submit your work
+        for mentor review.
+    </p>
+
+    <div class="checkpoint-table-wrapper">
+
+        <table class="checkpoint-table">
+
+            <thead>
+                <tr>
+                    <th>Stage</th>
+                    <th>Status</th>
+                    <th>Student Submission</th>
+                    <th>Mentor Feedback</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for checkpoint in project.checkpoints.all %}
+
+                <tr>
+
+                    <td class="stage-name">
+                        {{ forloop.counter }}.
+                        {{ checkpoint.get_name_display }}
+                    </td>
+
+                    <td>
+                        <span class="checkpoint-badge {{ checkpoint.status }}">
+                            {{ checkpoint.get_status_display }}
+                        </span>
+                    </td>
+
+                    <td>
+                        {% if checkpoint.student_submission %}
+                            {{ checkpoint.student_submission|truncatechars:50 }}
+                        {% else %}
+                            Not submitted
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        {% if checkpoint.mentor_feedback %}
+                            {{ checkpoint.mentor_feedback|truncatechars:50 }}
+                        {% else %}
+                            —
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        {% if checkpoint.status == 'pending' or checkpoint.status == 'needs_changes' or checkpoint.status == 'rejected' %}
+
+                            <a class="submit-button"
+                               href="{% url 'submit_checkpoint' checkpoint.id %}">
+                                Submit
+                            </a>
+
+                        {% elif checkpoint.status == 'submitted' %}
+
+                            <span class="waiting-text">
+                                Under Review
+                            </span>
+
+                        {% elif checkpoint.status == 'approved' %}
+
+                            <span class="approved-text">
+                                ✓ Approved
+                            </span>
+
+                        {% endif %}
+                    </td>
+
+                </tr>
+
+                {% empty %}
+
+                <tr>
+                    <td colspan="5">
+                        No checkpoints available.
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+    <div class="feedback-panel">
+
+        <h3>💬 Mentor Project Feedback</h3>
+
+        {% for review in project.reviews.all %}
+
+            <div class="feedback-item">
+
+                <p>
+                    <strong>Mentor:</strong>
+                    {{ review.mentor.username }}
+                </p>
+
+                <p>
+                    <strong>Comments:</strong>
+                    {{ review.comments }}
+                </p>
+
+                <p>
+                    <strong>Review Status:</strong>
+                    {{ review.get_status_display }}
+                </p>
+
+            </div>
+
+        {% empty %}
+
+            <p>Your project has not been reviewed yet.</p>
+
+        {% endfor %}
+
+    </div>
+
+</div>
+
+{% empty %}
+
+<div class="empty-projects">
+    <div style="font-size: 40px;">📂</div>
+
+    <h3>No Projects Assigned Yet</h3>
+
+    <p>
+        Your coordinator has not assigned a project yet.
+        Please check again later.
+    </p>
+</div>
+
+{% endfor %}
+
+{% endblock %}

@@ -1,0 +1,585 @@
+
+{% extends 'accounts/base.html' %}
+
+{% block title %}Coordinator Dashboard | MentorHub{% endblock %}
+
+{% block workspace_name %}Coordinator Workspace{% endblock %}
+{% block header_workspace %}Coordinator Workspace{% endblock %}
+{% block breadcrumb %}Coordinator Dashboard{% endblock %}
+
+{% block sidebar_menu %}
+
+<a href="{% url 'dashboard' %}" class="nav-link active">
+    <span class="nav-icon">▦</span>
+    Dashboard
+</a>
+
+<a href="{% url 'coordinator_dashboard' %}" class="nav-link">
+    <span class="nav-icon">📁</span>
+    Student Projects
+</a>
+
+<a href="{% url 'assign_project' %}" class="nav-link">
+    <span class="nav-icon">➕</span>
+    Assign Project
+</a>
+
+{% endblock %}
+
+
+{% block extra_css %}
+<style>
+.dashboard-welcome {
+    background: linear-gradient(120deg, #172554, #1e40af);
+    color: white;
+    padding: 27px;
+    border-radius: 12px;
+    margin-bottom: 28px;
+}
+
+.dashboard-welcome h2 {
+    font-size: 22px;
+    margin-bottom: 8px;
+}
+
+.dashboard-welcome p {
+    color: #dbeafe;
+    font-size: 14px;
+    line-height: 1.6;
+    margin: 0;
+}
+
+.dashboard-section {
+    margin-top: 30px;
+}
+
+.section-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 14px;
+}
+
+.section-heading h2 {
+    color: #172554;
+    font-size: 19px;
+    margin: 0;
+}
+
+.section-heading p {
+    color: #64748b;
+    font-size: 13px;
+    margin-top: 6px;
+    line-height: 1.5;
+}
+
+.coordinator-table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+    background: white;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+}
+
+.coordinator-table {
+    width: 100%;
+    min-width: 750px;
+    border-collapse: collapse;
+}
+
+.coordinator-table th {
+    background: #172554;
+    color: white;
+    text-align: left;
+    padding: 14px 13px;
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+.coordinator-table td {
+    padding: 14px 13px;
+    border-bottom: 1px solid #e2e8f0;
+    color: #475569;
+    font-size: 13px;
+    vertical-align: top;
+    line-height: 1.6;
+}
+
+.coordinator-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.coordinator-table tbody tr:hover {
+    background: #f5f7ff;
+}
+
+.primary-text {
+    color: #172554;
+    font-weight: bold;
+}
+
+.secondary-text {
+    color: #64748b;
+    font-size: 12px;
+}
+
+.description-cell {
+    min-width: 180px;
+    max-width: 260px;
+    overflow-wrap: anywhere;
+}
+
+.coordinator-status {
+    display: inline-block;
+    padding: 6px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: bold;
+    white-space: nowrap;
+    background: #e2e8f0;
+    color: #475569;
+}
+
+.coordinator-status.completed,
+.coordinator-status.approved {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.coordinator-status.pending,
+.coordinator-status.submitted {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.coordinator-status.rejected {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+.coordinator-status.needs_changes {
+    background: #ffedd5;
+    color: #9a3412;
+}
+
+.coordinator-status.in_progress {
+    background: #dbeafe;
+    color: #1d4ed8;
+}
+
+.coordinator-search {
+    width: 240px;
+    max-width: 100%;
+    padding: 10px 13px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    outline: none;
+    font-size: 13px;
+}
+
+.coordinator-search:focus {
+    border-color: #4338ca;
+    box-shadow: 0 0 0 3px #4338ca15;
+}
+
+.table-empty {
+    text-align: center;
+    padding: 25px;
+    color: #64748b;
+}
+
+@media(max-width: 600px) {
+    .dashboard-welcome {
+        padding: 22px 18px;
+    }
+
+    .dashboard-welcome h2 {
+        font-size: 20px;
+    }
+
+    .coordinator-search {
+        width: 100%;
+    }
+}
+</style>
+{% endblock %}
+
+
+{% block content %}
+
+<section class="page-heading">
+    <h1>Coordinator Dashboard</h1>
+    <p>
+        Manage projects, monitor checkpoints and track mentor reviews.
+    </p>
+</section>
+
+<section class="dashboard-welcome">
+    <h2>Welcome, {{ user.username }} 👋</h2>
+    <p>
+        Here is your project monitoring workspace.
+        Track student progress and review project activities.
+    </p>
+</section>
+
+
+<!-- PROJECT OVERVIEW -->
+
+<section class="dashboard-section">
+
+    <div class="section-heading">
+        <div>
+            <h2>📊 Project Overview</h2>
+            <p>Summary of all student projects.</p>
+        </div>
+    </div>
+
+    <div class="coordinator-table-wrapper">
+        <table class="coordinator-table">
+            <thead>
+                <tr>
+                    <th>Project Category</th>
+                    <th>Number of Projects</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                <tr>
+                    <td>Total Projects</td>
+                    <td class="primary-text">{{ total_projects }}</td>
+                </tr>
+
+                <tr>
+                    <td>Completed Projects</td>
+                    <td>
+                        <span class="coordinator-status completed">
+                            {{ completed_projects }} Completed
+                        </span>
+                    </td>
+                </tr>
+
+                <tr>
+                    <td>Pending Projects</td>
+                    <td>
+                        <span class="coordinator-status pending">
+                            {{ pending_projects }} Pending
+                        </span>
+                    </td>
+                </tr>
+
+                <tr>
+                    <td>Rejected Projects</td>
+                    <td>
+                        <span class="coordinator-status rejected">
+                            {{ rejected_projects }} Rejected
+                        </span>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+
+
+<!-- CHECKPOINT OVERVIEW -->
+
+<section class="dashboard-section">
+
+    <div class="section-heading">
+        <div>
+            <h2>📌 Checkpoint Overview</h2>
+            <p>Summary of checkpoint submission and review status.</p>
+        </div>
+    </div>
+
+    <div class="coordinator-table-wrapper">
+        <table class="coordinator-table">
+            <thead>
+                <tr>
+                    <th>Checkpoint Status</th>
+                    <th>Number of Checkpoints</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                <tr>
+                    <td>Total Checkpoints</td>
+                    <td class="primary-text">{{ total_checkpoints }}</td>
+                </tr>
+
+                <tr>
+                    <td>Submitted</td>
+                    <td>
+                        <span class="coordinator-status submitted">
+                            {{ submitted_checkpoints }} Submitted
+                        </span>
+                    </td>
+                </tr>
+
+                <tr>
+                    <td>Approved</td>
+                    <td>
+                        <span class="coordinator-status approved">
+                            {{ approved_checkpoints }} Approved
+                        </span>
+                    </td>
+                </tr>
+
+                <tr>
+                    <td>Pending</td>
+                    <td>
+                        <span class="coordinator-status pending">
+                            {{ pending_checkpoints }} Pending
+                        </span>
+                    </td>
+                </tr>
+
+                <tr>
+                    <td>Needs Changes</td>
+                    <td>
+                        <span class="coordinator-status needs_changes">
+                            {{ needs_changes_checkpoints }} Needs Changes
+                        </span>
+                    </td>
+                </tr>
+
+                <tr>
+                    <td>Rejected</td>
+                    <td>
+                        <span class="coordinator-status rejected">
+                            {{ rejected_checkpoints }} Rejected
+                        </span>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+
+
+<!-- STUDENT PROJECTS -->
+
+<section class="dashboard-section">
+
+    <div class="section-heading">
+        <div>
+            <h2>📁 Student Projects</h2>
+            <p>View all assigned student projects and their current status.</p>
+        </div>
+
+        <input
+            type="text"
+            id="projectSearch"
+            class="coordinator-search"
+            placeholder="Search student or project..."
+            onkeyup="searchTable('projectSearch', 'projectTable')"
+        >
+    </div>
+
+    <div class="coordinator-table-wrapper">
+        <table class="coordinator-table" id="projectTable">
+            <thead>
+                <tr>
+                    <th>Project</th>
+                    <th>Student</th>
+                    <th>Description</th>
+                    <th>Technology</th>
+                    <th>Assigned Date</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for project in projects %}
+                <tr>
+                    <td class="primary-text">{{ project.title }}</td>
+
+                    <td>{{ project.student.username }}</td>
+
+                    <td class="description-cell">
+                        {{ project.description|default:"No description" }}
+                    </td>
+
+                    <td>{{ project.technology }}</td>
+
+                    <td>{{ project.created_at|date:"d M Y" }}</td>
+
+                    <td>
+                        <span class="coordinator-status {{ project.status }}">
+                            {{ project.get_status_display }}
+                        </span>
+                    </td>
+                </tr>
+
+                {% empty %}
+                <tr>
+                    <td colspan="6" class="table-empty">
+                        No projects have been assigned yet.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+
+<!-- CHECKPOINT TRACKING -->
+
+<section class="dashboard-section">
+
+    <div class="section-heading">
+        <div>
+            <h2>📋 Checkpoint Tracking</h2>
+            <p>
+                Track each student's checkpoint submissions and mentor feedback.
+            </p>
+        </div>
+    </div>
+
+    <div class="coordinator-table-wrapper">
+        <table class="coordinator-table">
+            <thead>
+                <tr>
+                    <th>Project</th>
+                    <th>Student</th>
+                    <th>Checkpoint</th>
+                    <th>Submission</th>
+                    <th>Mentor</th>
+                    <th>Feedback</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for project in projects %}
+                    {% for checkpoint in project.checkpoints.all %}
+                    <tr>
+                        <td class="primary-text">{{ project.title }}</td>
+
+                        <td>{{ project.student.username }}</td>
+
+                        <td>{{ checkpoint.get_name_display }}</td>
+
+                        <td class="description-cell">
+                            {% if checkpoint.student_submission %}
+                                {{ checkpoint.student_submission }}
+                            {% else %}
+                                <span class="secondary-text">Not submitted</span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            {% if checkpoint.mentor %}
+                                {{ checkpoint.mentor.username }}
+                            {% else %}
+                                <span class="secondary-text">Not assigned</span>
+                            {% endif %}
+                        </td>
+
+                        <td class="description-cell">
+                            {% if checkpoint.mentor_feedback %}
+                                {{ checkpoint.mentor_feedback }}
+                            {% else %}
+                                <span class="secondary-text">No feedback yet</span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            <span class="coordinator-status {{ checkpoint.status }}">
+                                {{ checkpoint.get_status_display }}
+                            </span>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                {% empty %}
+                <tr>
+                    <td colspan="7" class="table-empty">
+                        No checkpoint records available.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+
+<!-- MENTOR REVIEWS -->
+
+<section class="dashboard-section">
+
+    <div class="section-heading">
+        <div>
+            <h2>💬 Mentor Reviews & Feedback</h2>
+            <p>Review comments and decisions provided by mentors.</p>
+        </div>
+    </div>
+
+    <div class="coordinator-table-wrapper">
+        <table class="coordinator-table">
+            <thead>
+                <tr>
+                    <th>Project</th>
+                    <th>Student</th>
+                    <th>Mentor</th>
+                    <th>Comments</th>
+                    <th>Review Status</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for project in projects %}
+                    {% for review in project.reviews.all %}
+                    <tr>
+                        <td class="primary-text">{{ project.title }}</td>
+
+                        <td>{{ project.student.username }}</td>
+
+                        <td>{{ review.mentor.username }}</td>
+
+                        <td class="description-cell">
+                            {{ review.comments|default:"No comments provided" }}
+                        </td>
+
+                        <td>
+                            <span class="coordinator-status {{ review.status }}">
+                                {{ review.get_status_display }}
+                            </span>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                {% empty %}
+                <tr>
+                    <td colspan="5" class="table-empty">
+                        No mentor reviews available yet.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+{% endblock %}
+
+
+{% block extra_js %}
+<script>
+function searchTable(inputId, tableId) {
+    const input = document.getElementById(inputId);
+    const filter = input.value.toLowerCase();
+    const table = document.getElementById(tableId);
+    const rows = table.getElementsByTagName("tr");
+
+    for (let i = 1; i < rows.length; i++) {
+        const rowText = rows[i].innerText.toLowerCase();
+
+        rows[i].style.display =
+            rowText.includes(filter) ? "" : "none";
+    }
+}
+</script>
+{% endblock %}

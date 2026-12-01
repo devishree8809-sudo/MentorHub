@@ -1,0 +1,391 @@
+
+{% extends 'accounts/base.html' %}
+
+{% block title %}Mentor Dashboard | MentorHub{% endblock %}
+
+{% block workspace_name %}Mentor Workspace{% endblock %}
+{% block header_workspace %}Mentor Workspace{% endblock %}
+{% block breadcrumb %}Mentor Dashboard{% endblock %}
+
+{% block sidebar_menu %}
+
+<a href="{% url 'dashboard' %}" class="nav-link active">
+    <span class="nav-icon">▦</span>
+    Dashboard
+</a>
+
+<a href="#student-projects" class="nav-link">
+    <span class="nav-icon">📁</span>
+    Student Projects
+</a>
+
+<a href="#submitted-checkpoints" class="nav-link">
+    <span class="nav-icon">📌</span>
+    Checkpoint Reviews
+</a>
+
+{% endblock %}
+
+
+{% block extra_css %}
+<style>
+.dashboard-welcome {
+    background: linear-gradient(120deg, #172554, #1e40af);
+    color: white;
+    padding: 30px;
+    border-radius: 12px;
+    margin-bottom: 28px;
+}
+
+.dashboard-welcome h1 {
+    margin: 0 0 10px;
+    font-size: 26px;
+}
+
+.dashboard-welcome p {
+    color: #dbeafe;
+    font-size: 14px;
+    line-height: 1.7;
+    margin: 0;
+}
+
+.dashboard-section {
+    margin-top: 30px;
+    margin-bottom: 16px;
+    scroll-margin-top: 25px;
+}
+
+.dashboard-section h2 {
+    color: #172554;
+    font-size: 20px;
+    margin: 0 0 7px;
+}
+
+.dashboard-section p {
+    color: #64748b;
+    font-size: 14px;
+    line-height: 1.6;
+    margin: 0;
+}
+
+.review-table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+    background: white;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+}
+
+.review-table {
+    width: 100%;
+    min-width: 850px;
+    border-collapse: collapse;
+}
+
+.review-table th {
+    background: #172554;
+    color: white;
+    padding: 15px 13px;
+    text-align: left;
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+.review-table td {
+    padding: 14px 13px;
+    border-bottom: 1px solid #e2e8f0;
+    color: #475569;
+    font-size: 13px;
+    line-height: 1.6;
+    vertical-align: middle;
+}
+
+.review-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.review-table tbody tr:hover {
+    background: #f5f7ff;
+}
+
+.primary-text {
+    color: #172554;
+    font-weight: bold;
+}
+
+.project-status {
+    display: inline-block;
+    padding: 6px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: bold;
+    white-space: nowrap;
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.project-status.completed,
+.project-status.approved {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.project-status.in_progress,
+.project-status.submitted {
+    background: #dbeafe;
+    color: #1d4ed8;
+}
+
+.project-status.rejected {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+.project-status.needs_changes {
+    background: #ffedd5;
+    color: #9a3412;
+}
+
+.review-action {
+    display: inline-block;
+    background: #4338ca;
+    color: white;
+    padding: 9px 13px;
+    border-radius: 7px;
+    text-decoration: none;
+    font-size: 12px;
+    font-weight: bold;
+    white-space: nowrap;
+}
+
+.review-action:hover {
+    background: #312e81;
+}
+
+.submission-content {
+    max-width: 260px;
+    max-height: 90px;
+    overflow-y: auto;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    padding: 9px;
+    color: #475569;
+}
+
+.empty-review {
+    background: white;
+    padding: 32px 20px;
+    text-align: center;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+}
+
+.empty-review h3 {
+    color: #172554;
+    margin: 0 0 8px;
+}
+
+.empty-review p {
+    color: #64748b;
+    font-size: 14px;
+    line-height: 1.6;
+    margin: 0;
+}
+
+@media(max-width: 600px) {
+    .dashboard-welcome {
+        padding: 23px 18px;
+    }
+
+    .dashboard-welcome h1 {
+        font-size: 22px;
+    }
+}
+</style>
+{% endblock %}
+
+
+{% block content %}
+
+<section class="dashboard-welcome">
+    <h1>Welcome, {{ user.username }}! 👋</h1>
+
+    <p>
+        Manage student projects, review checkpoint submissions
+        and provide valuable feedback to guide students.
+    </p>
+</section>
+
+
+<!-- Student Projects -->
+
+<section class="dashboard-section" id="student-projects">
+    <h2>📁 Student Projects</h2>
+    <p>
+        View assigned projects and provide project-level reviews.
+    </p>
+</section>
+
+{% if projects %}
+
+<div class="review-table-wrapper">
+
+    <table class="review-table">
+
+        <thead>
+            <tr>
+                <th>S.No</th>
+                <th>Project Name</th>
+                <th>Student</th>
+                <th>Technology</th>
+                <th>Created Date</th>
+                <th>Status</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+
+        <tbody>
+
+            {% for project in projects %}
+
+            <tr>
+                <td>{{ forloop.counter }}</td>
+
+                <td class="primary-text">
+                    {{ project.title }}
+                </td>
+
+                <td>{{ project.student.username }}</td>
+
+                <td>{{ project.technology }}</td>
+
+                <td>
+                    {{ project.created_at|date:"M d, Y" }}
+                </td>
+
+                <td>
+                    <span class="project-status {{ project.status }}">
+                        {{ project.get_status_display }}
+                    </span>
+                </td>
+
+                <td>
+                    <a class="review-action"
+                       href="{% url 'add_review' project.id %}">
+                        Review Project →
+                    </a>
+                </td>
+            </tr>
+
+            {% endfor %}
+
+        </tbody>
+
+    </table>
+
+</div>
+
+{% else %}
+
+<div class="empty-review">
+    <h3>No Projects Available</h3>
+    <p>There are no projects assigned for review currently.</p>
+</div>
+
+{% endif %}
+
+
+<!-- Submitted Checkpoints -->
+
+<section class="dashboard-section" id="submitted-checkpoints">
+    <h2>📌 Submitted Checkpoints</h2>
+    <p>
+        Review student checkpoint submissions and provide
+        approval or improvement suggestions.
+    </p>
+</section>
+
+{% if submitted_checkpoints %}
+
+<div class="review-table-wrapper">
+
+    <table class="review-table" style="min-width: 1050px;">
+
+        <thead>
+            <tr>
+                <th>S.No</th>
+                <th>Checkpoint</th>
+                <th>Project</th>
+                <th>Student</th>
+                <th>Submission Date</th>
+                <th>Student Submission</th>
+                <th>Review Status</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+
+        <tbody>
+
+            {% for checkpoint in submitted_checkpoints %}
+
+            <tr>
+                <td>{{ forloop.counter }}</td>
+
+                <td class="primary-text">
+                    {{ checkpoint.get_name_display }}
+                </td>
+
+                <td>{{ checkpoint.project.title }}</td>
+
+                <td>
+                    {{ checkpoint.project.student.username }}
+                </td>
+
+                <td>
+                    {{ checkpoint.submitted_at|date:"M d, Y - h:i A" }}
+                </td>
+
+                <td>
+                    <div class="submission-content">
+                        {{ checkpoint.student_submission }}
+                    </div>
+                </td>
+
+                <td>
+                    <span class="project-status submitted">
+                        Awaiting Review
+                    </span>
+                </td>
+
+                <td>
+                    <a class="review-action"
+                       href="{% url 'review_checkpoint' checkpoint.id %}">
+                        Review →
+                    </a>
+                </td>
+            </tr>
+
+            {% endfor %}
+
+        </tbody>
+
+    </table>
+
+</div>
+
+{% else %}
+
+<div class="empty-review">
+    <h3>No Checkpoints Submitted Yet</h3>
+    <p>
+        Student checkpoint submissions will appear here
+        when students submit their work.
+    </p>
+</div>
+
+{% endif %}
+
+{% endblock %}

@@ -1,0 +1,304 @@
+
+{% extends "accounts/base.html" %}
+
+{% block title %}Admin Dashboard | MentorHub{% endblock %}
+
+{% block workspace_name %}Admin Workspace{% endblock %}
+{% block header_workspace %}Admin Workspace{% endblock %}
+
+{% block sidebar_menu %}
+
+<a href="{% url 'custom_admin_dashboard' %}" class="sidebar-link active">
+    Dashboard
+</a>
+
+<a href="{% url 'admin:auth_user_changelist' %}" class="sidebar-link">
+    User Management
+</a>
+
+<a href="{% url 'admin:projects_project_changelist' %}" class="sidebar-link">
+    Project Management
+</a>
+
+<a href="{% url 'admin:projects_checkpoint_changelist' %}" class="sidebar-link">
+    Checkpoint Management
+</a>
+
+<a href="{% url 'admin:reviews_review_changelist' %}" class="sidebar-link">
+    Review Management
+</a>
+
+<a href="{% url 'admin:index' %}" class="sidebar-link">
+    Django Admin
+</a>
+
+{% endblock %}
+
+{% block breadcrumb %}
+<span>Dashboard</span> / <span>Admin Overview</span>
+{% endblock %}
+
+{% block content %}
+
+<div class="welcome">
+    <h2>Welcome, Admin!</h2>
+    <p>Manage MentorHub users, projects, checkpoints and mentor reviews from one central dashboard.</p>
+</div>
+
+<!-- USER OVERVIEW -->
+
+<div class="section">
+
+    <div class="section-heading">
+        <h3>User Overview</h3>
+    </div>
+
+    <div class="stats-grid">
+
+        <div class="stat-card">
+            <h3>{{ total_users }}</h3>
+            <p>Total Users</p>
+        </div>
+
+        <div class="stat-card">
+            <h3>{{ total_students }}</h3>
+            <p>Total Students</p>
+        </div>
+
+        <div class="stat-card">
+            <h3>{{ total_mentors }}</h3>
+            <p>Total Mentors</p>
+        </div>
+
+        <div class="stat-card">
+            <h3>{{ total_coordinators }}</h3>
+            <p>Total Coordinators</p>
+        </div>
+
+    </div>
+
+</div>
+
+<!-- PROJECT OVERVIEW -->
+
+<div class="section">
+
+    <div class="section-heading">
+        <h3>Project Overview</h3>
+    </div>
+
+    <div class="stats-grid">
+
+        <div class="stat-card">
+            <h3>{{ total_projects }}</h3>
+            <p>Total Projects</p>
+        </div>
+
+        <div class="stat-card">
+            <h3>{{ pending_projects }}</h3>
+            <p>Pending Projects</p>
+        </div>
+
+        <div class="stat-card">
+            <h3>{{ completed_projects }}</h3>
+            <p>Completed Projects</p>
+        </div>
+
+        <div class="stat-card">
+            <h3>{{ total_checkpoints }}</h3>
+            <p>Total Checkpoints</p>
+        </div>
+
+    </div>
+
+</div>
+
+<!-- REVIEW OVERVIEW -->
+
+<div class="section">
+
+    <div class="section-heading">
+        <h3>Review Overview</h3>
+    </div>
+
+    <div class="stats-grid">
+
+        <div class="stat-card">
+            <h3>{{ submitted_checkpoints }}</h3>
+            <p>Submitted Checkpoints</p>
+        </div>
+
+        <div class="stat-card">
+            <h3>{{ approved_checkpoints }}</h3>
+            <p>Approved Checkpoints</p>
+        </div>
+
+        <div class="stat-card">
+            <h3>{{ total_reviews }}</h3>
+            <p>Total Mentor Reviews</p>
+        </div>
+
+    </div>
+
+</div>
+
+<!-- QUICK MANAGEMENT -->
+
+<div class="section">
+
+    <div class="section-heading">
+        <h3>Quick Management</h3>
+    </div>
+
+    <div class="table-container">
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>S.No</th>
+                    <th>Management Section</th>
+                    <th>Purpose</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                <tr>
+                    <td>01</td>
+                    <td><strong>User Management</strong></td>
+                    <td>Manage students, mentors and coordinators.</td>
+                    <td>
+                        <a class="btn" href="{% url 'admin:auth_user_changelist' %}">
+                            Manage Users
+                        </a>
+                    </td>
+                </tr>
+
+                <tr>
+                    <td>02</td>
+                    <td><strong>Project Management</strong></td>
+                    <td>View assigned projects and update status.</td>
+                    <td>
+                        <a class="btn" href="{% url 'admin:projects_project_changelist' %}">
+                            Manage Projects
+                        </a>
+                    </td>
+                </tr>
+
+                <tr>
+                    <td>03</td>
+                    <td><strong>Checkpoint Management</strong></td>
+                    <td>Track student submissions and approvals.</td>
+                    <td>
+                        <a class="btn" href="{% url 'admin:projects_checkpoint_changelist' %}">
+                            Manage Checkpoints
+                        </a>
+                    </td>
+                </tr>
+
+                <tr>
+                    <td>04</td>
+                    <td><strong>Review Management</strong></td>
+                    <td>View mentor feedback and review records.</td>
+                    <td>
+                        <a class="btn" href="{% url 'admin:reviews_review_changelist' %}">
+                            Manage Reviews
+                        </a>
+                    </td>
+                </tr>
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+<!-- ADMIN INSTRUCTIONS -->
+
+<div class="section">
+    <div class="info-section">
+
+        <h3>Admin Instructions</h3>
+
+        <p>
+            Use the sidebar to manage different sections.
+            User Management is for accounts and roles.
+            Project Management is for project records.
+            Checkpoint Management tracks student submissions,
+            while Review Management displays mentor reviews.
+        </p>
+
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 18px;
+    margin-bottom: 20px;
+}
+
+.stat-card {
+    background: #ffffff;
+    padding: 22px;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+}
+
+.stat-card h3 {
+    color: #1e3a8a;
+    font-size: 27px;
+    margin: 0 0 8px;
+}
+
+.stat-card p {
+    color: #64748b;
+    font-size: 14px;
+    margin: 0;
+}
+
+.table-container {
+    overflow-x: auto;
+}
+
+.table-container table {
+    min-width: 650px;
+}
+
+.table-container .btn {
+    display: inline-block;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+@media (max-width: 900px) {
+    .stats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 480px) {
+    .stats-grid {
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+    }
+
+    .stat-card {
+        padding: 14px;
+    }
+
+    .stat-card h3 {
+        font-size: 22px;
+    }
+}
+</style>
+{% endblock %}

@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard | MentorHub</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+        }
+        header {
+            background: #312e81;
+            color: white;
+            padding: 20px 7%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .logout {
+            color: #312e81;
+            background: white;
+            padding: 10px 18px;
+            text-decoration: none;
+            border-radius: 6px;
+        }
+        main { padding: 40px 7%; }
+        .card {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            max-width: 650px;
+        }
+        h1 { color: #312e81; }
+        p { color: #64748b; line-height: 1.6; }
+    </style>
+</head>
+<body>
+<header>
+    <h2>MentorHub</h2>
+    <a class="logout" href="{% url 'logout' %}">Logout</a>
+</header>
+
+<main>
+    <div class="card">
+        <h1>Welcome, {{ user.username }}!</h1>
+        <p>You are logged in as an Admin.</p>
+        <h3>Admin Dashboard</h3>
+        <p>
+            Here you can manage users, student projects,
+            mentors, coordinators and the overall system.
+        </p>
+        <a href="/admin/">Open Django Admin Panel</a>
+    </div>
+</main>
+</body>
+</html>

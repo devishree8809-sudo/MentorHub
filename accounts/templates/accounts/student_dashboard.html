@@ -1,0 +1,106 @@
+
+{% extends 'accounts/base.html' %}
+
+{% block title %}Student Dashboard | MentorHub{% endblock %}
+
+{% block workspace_name %}Student Workspace{% endblock %}
+{% block header_workspace %}Student Workspace{% endblock %}
+{% block breadcrumb %}Student Dashboard{% endblock %}
+
+{% block sidebar_menu %}
+
+<a href="{% url 'dashboard' %}" class="nav-link active">
+    <span class="nav-icon">▦</span>
+    Dashboard
+</a>
+
+<a href="{% url 'my_projects' %}" class="nav-link">
+    <span class="nav-icon">📁</span>
+    My Projects
+</a>
+
+<a href="{% url 'my_projects' %}" class="nav-link">
+    <span class="nav-icon">💬</span>
+    Mentor Feedback
+</a>
+
+{% endblock %}
+
+
+{% block content %}
+
+<section class="welcome">
+    <h1>Welcome, {{ user.username }}! 👋</h1>
+
+    <p>
+        Manage your assigned projects, submit checkpoint work
+        and track your progress with mentor guidance.
+    </p>
+</section>
+
+<section class="page-heading">
+    <h1>Dashboard Overview</h1>
+    <p>Access your project activities and mentor updates from here.</p>
+</section>
+
+<div class="table-container">
+
+    <table>
+        <thead>
+            <tr>
+                <th>S.No</th>
+                <th>Module</th>
+                <th>Description</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            <tr>
+                <td>01</td>
+                <td>
+                    <span class="primary-text">📁 My Projects</span>
+                </td>
+                <td>
+                    View assigned projects, six checkpoints
+                    and project progress.
+                </td>
+                <td>
+                    <a class="btn" href="{% url 'my_projects' %}">
+                        View Projects →
+                    </a>
+                </td>
+            </tr>
+
+            <tr>
+                <td>02</td>
+                <td>
+                    <span class="primary-text">💬 Mentor Feedback</span>
+                </td>
+                <td>
+                    View mentor comments, suggestions
+                    and checkpoint review status.
+                </td>
+                <td>
+                    <a class="btn" href="{% url 'my_projects' %}">
+                        View Feedback →
+                    </a>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+
+</div>
+
+<section class="info-section">
+    <h3>📌 Important Information</h3>
+
+    <p>
+        Your projects are assigned by the Coordinator.
+        Complete each checkpoint and submit your work for
+        mentor review. Regularly check your project page
+        to view feedback and approval updates.
+    </p>
+</section>
+
+{% endblock %}

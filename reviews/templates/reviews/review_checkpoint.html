@@ -1,0 +1,194 @@
+
+{% extends "accounts/base.html" %}
+
+{% block title %}Review Checkpoint | MentorHub{% endblock %}
+
+{% block workspace_name %}Mentor Workspace{% endblock %}
+{% block header_workspace %}Mentor Workspace{% endblock %}
+
+{% block sidebar_menu %}
+<a href="{% url 'dashboard' %}" class="sidebar-link">
+    Dashboard
+</a>
+<a href="{% url 'mentor_projects' %}" class="sidebar-link">
+    Student Projects
+</a>
+<a href="{% url 'mentor_projects' %}" class="sidebar-link active">
+    Checkpoint Reviews
+</a>
+{% endblock %}
+
+{% block breadcrumb %}
+<span>Dashboard</span> / <span>Checkpoint Reviews</span> / <span>Review Submission</span>
+{% endblock %}
+
+{% block content %}
+
+<div class="welcome">
+    <h2>Review Student Checkpoint</h2>
+    <p>Evaluate the student's submission and provide constructive feedback.</p>
+</div>
+
+<div class="section">
+
+    <div class="section-heading">
+        <h3>Checkpoint Details</h3>
+    </div>
+
+    <div class="form-container checkpoint-review">
+
+        <div class="project-info">
+
+            <p>
+                <strong>Project:</strong>
+                {{ checkpoint.project.title }}
+            </p>
+
+            <p>
+                <strong>Student:</strong>
+                {{ checkpoint.project.student.username }}
+            </p>
+
+            <p>
+                <strong>Checkpoint:</strong>
+                {{ checkpoint.get_name_display }}
+            </p>
+
+        </div>
+
+        <div class="submission-section">
+            <h3>Student Submission</h3>
+
+            <div class="submission">
+                {{ checkpoint.student_submission|default:"No submission provided." }}
+            </div>
+        </div>
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <div class="form-group">
+                <label for="status">Review Status</label>
+
+                <select name="status" id="status" required>
+                    <option value="">Select Status</option>
+                    <option value="approved">Approved</option>
+                    <option value="rejected">Rejected</option>
+                    <option value="needs_changes">Needs Changes</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="feedback">Mentor Feedback</label>
+
+                <textarea
+                    name="mentor_feedback"
+                    id="feedback"
+                    placeholder="Enter your feedback for the student..."
+                    required></textarea>
+            </div>
+
+            <div class="form-actions">
+
+                <button type="submit" class="btn">
+                    Submit Review
+                </button>
+
+                <a href="{% url 'mentor_projects' %}"
+                   class="btn btn-secondary">
+                    Back to Mentor Projects
+                </a>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+<style>
+.checkpoint-review {
+    max-width: 800px;
+    width: 100%;
+    margin: 0 auto;
+}
+
+.project-info {
+    background: #f1f5f9;
+    padding: 18px 20px;
+    border-radius: 9px;
+    border-left: 4px solid #2563eb;
+    margin-bottom: 25px;
+}
+
+.project-info p {
+    color: #334155;
+    margin: 10px 0;
+}
+
+.submission-section {
+    margin-bottom: 25px;
+}
+
+.submission-section h3 {
+    color: #1e3a8a;
+    margin-bottom: 12px;
+}
+
+.submission {
+    background: #f8fafc;
+    padding: 18px;
+    border-radius: 8px;
+    border: 1px solid #e2e8f0;
+    color: #334155;
+    line-height: 1.7;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    min-height: 100px;
+}
+
+.checkpoint-review .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    margin-bottom: 22px;
+}
+
+.checkpoint-review label {
+    font-weight: 600;
+    color: #1e293b;
+}
+
+.checkpoint-review select,
+.checkpoint-review textarea {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 12px 14px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 15px;
+    font-family: Arial, sans-serif;
+}
+
+.checkpoint-review textarea {
+    min-height: 140px;
+    resize: vertical;
+}
+
+.checkpoint-review select:focus,
+.checkpoint-review textarea:focus {
+    outline: none;
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+}
+
+.form-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 22px;
+}
+</style>
+
+{% endblock %}

@@ -1,0 +1,123 @@
+
+{% extends "accounts/base.html" %}
+
+{% block title %}Assign Project | MentorHub{% endblock %}
+
+{% block workspace_name %}Coordinator Workspace{% endblock %}
+{% block header_workspace %}Coordinator Workspace{% endblock %}
+
+{% block sidebar_menu %}
+<a href="{% url 'coordinator_dashboard' %}" class="sidebar-link">
+    Dashboard
+</a>
+<a href="{% url 'coordinator_dashboard' %}#student-projects" class="sidebar-link">
+    Student Projects
+</a>
+<a href="{% url 'assign_project' %}" class="sidebar-link active">
+    Assign Project
+</a>
+{% endblock %}
+
+{% block breadcrumb %}
+<span>Dashboard</span> / <span>Assign Project</span>
+{% endblock %}
+
+
+{% block content %}
+
+<div class="welcome">
+    <h2>Assign New Project</h2>
+    <p>Select a student and provide the project details.</p>
+</div>
+
+<div class="section">
+    <div class="section-heading">
+        <h3>Project Assignment Details</h3>
+    </div>
+
+    <div class="form-container assign-form">
+
+        <form method="POST">
+            {% csrf_token %}
+
+            {{ form.as_p }}
+
+            <div class="form-actions">
+                <button type="submit" class="btn">
+                    Assign Project
+                </button>
+
+                <a href="{% url 'coordinator_dashboard' %}"
+                   class="btn btn-secondary">
+                    Back to Dashboard
+                </a>
+            </div>
+        </form>
+
+    </div>
+</div>
+
+<style>
+.assign-form {
+    max-width: 700px;
+    width: 100%;
+    margin: 0 auto;
+}
+
+.assign-form form p {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 22px;
+}
+
+.assign-form label {
+    font-weight: 600;
+    color: #1e293b;
+}
+
+.assign-form input,
+.assign-form select,
+.assign-form textarea {
+    width: 100%;
+    max-width: 100%;
+    padding: 12px 14px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 15px;
+    background: #fff;
+}
+
+.assign-form textarea {
+    min-height: 120px;
+    resize: vertical;
+}
+
+.assign-form input:focus,
+.assign-form select:focus,
+.assign-form textarea:focus {
+    outline: none;
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+}
+
+.assign-form .helptext {
+    color: #64748b;
+    font-size: 13px;
+}
+
+.assign-form .errorlist {
+    color: #dc2626;
+    font-size: 13px;
+}
+
+.form-actions {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 25px;
+}
+</style>
+
+{% endblock %}
+

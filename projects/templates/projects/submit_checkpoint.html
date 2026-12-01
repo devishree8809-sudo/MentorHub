@@ -1,0 +1,138 @@
+
+{% extends "accounts/base.html" %}
+
+{% block title %}Submit Checkpoint | MentorHub{% endblock %}
+
+{% block workspace_name %}Student Workspace{% endblock %}
+{% block header_workspace %}Student Workspace{% endblock %}
+
+{% block sidebar_menu %}
+<a href="{% url 'dashboard' %}" class="sidebar-link">
+    Dashboard
+</a>
+<a href="{% url 'my_projects' %}" class="sidebar-link active">
+    My Projects
+</a>
+<a href="{% url 'my_projects' %}" class="sidebar-link">
+    Mentor Feedback
+</a>
+{% endblock %}
+
+{% block breadcrumb %}
+<span>Dashboard</span> / <span>My Projects</span> / <span>Submit Checkpoint</span>
+{% endblock %}
+
+{% block content %}
+
+<div class="welcome">
+    <h2>Submit Checkpoint</h2>
+    <p>Complete your checkpoint work and submit it for mentor review.</p>
+</div>
+
+<div class="section">
+
+    <div class="section-heading">
+        <h3>Checkpoint Details</h3>
+    </div>
+
+    <div class="form-container submit-form">
+
+        <div class="project-info">
+            <p>
+                <strong>Project:</strong>
+                {{ checkpoint.project.title }}
+            </p>
+
+            <p>
+                <strong>Checkpoint:</strong>
+                {{ checkpoint.get_name_display }}
+            </p>
+        </div>
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <div class="form-group">
+                <label for="submission">Submission Details</label>
+
+                <textarea
+                    id="submission"
+                    name="student_submission"
+                    placeholder="Enter your checkpoint work, details or submission link..."
+                    required>{{ checkpoint.student_submission }}</textarea>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn">
+                    Submit Checkpoint
+                </button>
+
+                <a href="{% url 'my_projects' %}" class="btn btn-secondary">
+                    Back to My Projects
+                </a>
+            </div>
+        </form>
+
+    </div>
+
+</div>
+
+<style>
+.submit-form {
+    max-width: 750px;
+    width: 100%;
+    margin: 0 auto;
+}
+
+.project-info {
+    background: #f1f5f9;
+    padding: 16px 20px;
+    border-radius: 9px;
+    margin-bottom: 25px;
+    border-left: 4px solid #2563eb;
+}
+
+.project-info p {
+    margin: 8px 0;
+    color: #334155;
+}
+
+.submit-form .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.submit-form label {
+    font-weight: 600;
+    color: #1e293b;
+}
+
+.submit-form textarea {
+    width: 100%;
+    min-height: 190px;
+    padding: 14px;
+    box-sizing: border-box;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-family: Arial, sans-serif;
+    font-size: 15px;
+    resize: vertical;
+}
+
+.submit-form textarea:focus {
+    outline: none;
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+}
+
+.form-actions {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 20px;
+}
+</style>
+
+{% endblock %}

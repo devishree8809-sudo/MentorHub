@@ -1,0 +1,25 @@
+
+{% extends "admin/base.html" %}
+
+{% block branding %}
+<h1 id="site-name">
+    <a href="{% url 'admin:index' %}">
+        MentorHub Administration
+    </a>
+
+    <a href="{% url 'dashboard' %}"
+       style="
+           display: inline-block;
+           margin-left: 20px;
+           padding: 8px 13px;
+           border-radius: 6px;
+           background: #2563eb;
+           color: white;
+           font-size: 13px;
+           text-decoration: none;
+           vertical-align: middle;
+       ">
+        ← Back to Main Dashboard
+    </a>
+</h1>
+{% endblock %}

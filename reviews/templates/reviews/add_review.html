@@ -1,0 +1,156 @@
+
+{% extends "accounts/base.html" %}
+
+{% block title %}Add Review | MentorHub{% endblock %}
+
+{% block workspace_name %}Mentor Workspace{% endblock %}
+{% block header_workspace %}Mentor Workspace{% endblock %}
+
+{% block sidebar_menu %}
+<a href="{% url 'dashboard' %}" class="sidebar-link">
+    Dashboard
+</a>
+<a href="{% url 'mentor_projects' %}" class="sidebar-link active">
+    Student Projects
+</a>
+<a href="{% url 'mentor_projects' %}" class="sidebar-link">
+    Checkpoint Reviews
+</a>
+{% endblock %}
+
+{% block breadcrumb %}
+<span>Dashboard</span> / <span>Student Projects</span> / <span>Project Review</span>
+{% endblock %}
+
+{% block content %}
+
+<div class="welcome">
+    <h2>Review Student Project</h2>
+    <p>Evaluate the project and provide feedback to the student.</p>
+</div>
+
+<div class="section">
+
+    <div class="section-heading">
+        <h3>Project Details</h3>
+    </div>
+
+    <div class="form-container review-form">
+
+        <div class="project-info">
+            <h3>{{ project.title }}</h3>
+
+            <p>
+                <strong>Student:</strong>
+                {{ project.student.username }}
+            </p>
+
+            <p>
+                <strong>Technology:</strong>
+                {{ project.technology }}
+            </p>
+        </div>
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <div class="form-group">
+                <label for="{{ form.comments.id_for_label }}">
+                    Mentor Comments
+                </label>
+                {{ form.comments }}
+                {{ form.comments.errors }}
+            </div>
+
+            <div class="form-group">
+                <label for="{{ form.status.id_for_label }}">
+                    Review Status
+                </label>
+                {{ form.status }}
+                {{ form.status.errors }}
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn">
+                    Submit Review
+                </button>
+
+                <a href="{% url 'mentor_projects' %}"
+                   class="btn btn-secondary">
+                    Back to Student Projects
+                </a>
+            </div>
+        </form>
+
+    </div>
+
+</div>
+
+<style>
+.review-form {
+    max-width: 750px;
+    width: 100%;
+    margin: 0 auto;
+}
+
+.project-info {
+    background: #f1f5f9;
+    padding: 18px 20px;
+    border-radius: 9px;
+    border-left: 4px solid #2563eb;
+    margin-bottom: 25px;
+}
+
+.project-info h3 {
+    margin-top: 0;
+    color: #1e3a8a;
+}
+
+.project-info p {
+    color: #475569;
+    margin: 9px 0;
+}
+
+.review-form .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    margin-bottom: 22px;
+}
+
+.review-form label {
+    font-weight: 600;
+    color: #1e293b;
+}
+
+.review-form textarea,
+.review-form select {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 12px 14px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 15px;
+}
+
+.review-form textarea {
+    min-height: 140px;
+    resize: vertical;
+}
+
+.review-form textarea:focus,
+.review-form select:focus {
+    outline: none;
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+}
+
+.form-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 22px;
+}
+</style>
+
+{% endblock %}
